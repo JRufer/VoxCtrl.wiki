@@ -26,6 +26,7 @@ interface StatusPayload {
   recording: boolean;
   processing: boolean;
   speaking: boolean;
+  mcp_recording: boolean;
   audio_ready: boolean;
   word_count: number;
   active_target_id: string;
@@ -401,6 +402,7 @@ interface TtsConfig {
 interface McpConfig {
   server_enabled: boolean;  // not "enabled"
   record_timeout: number;
+  visual_feedback: boolean;
 }
 
 interface AtspiConfig {
@@ -448,6 +450,7 @@ interface OutputTarget {
 
   send_on_release: boolean;   // default: true
   append_newline: boolean;    // default: true
+  strip_newlines: boolean;    // default: false
   initial_prompt?: string;
 
   processing: TargetProcessingConfig;
@@ -476,11 +479,12 @@ interface HotkeyBinding {
   id: string;
   label: string;
   keys: string[];
-  gesture: "hold" | "toggle" | "double_tap" | "chord";
+  gesture: "hold" | "toggle" | "double_tap" | "double_tap_hold" | "chord";
   target_id: string;
   target_ids: string[];
   tap_ms: number;           // default: 250
   hold_threshold_ms: number;// default: 200
+  subkey?: string;          // Optional subkey trigger for chord gesture
   disabled: boolean;
 }
 
@@ -488,6 +492,7 @@ interface AppStatus {
   recording: boolean;
   processing: boolean;
   speaking: boolean;
+  mcp_recording: boolean;
   audio_ready?: boolean;
   word_count: number;
   active_target_id?: string;

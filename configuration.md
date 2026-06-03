@@ -77,7 +77,8 @@ Full schema with defaults:
   },
   "mcp": {
     "server_enabled": false,
-    "record_timeout": 15.0
+    "record_timeout": 15.0,
+    "visual_feedback": true
   },
   "atspi": {
     "injection": true,
@@ -88,6 +89,7 @@ Full schema with defaults:
 ```
 
 ### `engine` section
+
 
 The engine config is nested into two backend sub-objects.
 
@@ -196,6 +198,7 @@ Example with snippets:
 |---|---|---|---|
 | `server_enabled` | bool | `false` | Start the MCP socket server on launch |
 | `record_timeout` | float | `15.0` | Max seconds for `transcribe_voice` to wait for speech |
+| `visual_feedback` | bool | `true` | Show overlay indicator while MCP server is listening to microphone |
 
 ### `atspi` section
 
@@ -228,6 +231,7 @@ delivery = "inject"
 
 # Text formatting
 append_newline = true         # Default: true
+strip_newlines = false        # Default: false. Replaces newlines with spaces and strips \r (Inject only)
 send_on_release = true        # Default: true
 initial_prompt = ""           # Whisper context prompt override for this target
 
@@ -334,6 +338,23 @@ keys = ["KEY_F12"]
 gesture = "double_tap"
 tap_ms = 250                   # Default: 250ms inter-tap window
 target_ids = ["code_editor"]
+
+[[binding]]
+id = "double_tap_hold_dictate"
+label = "Double-Tap & Hold to Dictate"
+keys = ["KEY_LEFTMETA"]
+gesture = "double_tap_hold"
+tap_ms = 250
+hold_threshold_ms = 200        # Hold threshold on the second tap
+target_ids = ["default"]
+
+[[binding]]
+id = "chord_dictation"
+label = "Chord Dictation"
+keys = ["KEY_LEFTCTRL", "KEY_LEFTMETA"]
+subkey = "KEY_Z"
+gesture = "chord"
+target_ids = ["default"]
 ```
 
 ### Field reference
@@ -342,11 +363,12 @@ target_ids = ["code_editor"]
 |---|---|---|---|---|
 | `id` | string | Yes | | Unique identifier |
 | `label` | string | Yes | `""` | Display name |
-| `keys` | string[] | Yes | | Key names (evdev format) |
-| `gesture` | string | Yes | | `"hold"`, `"toggle"`, `"double_tap"`, or `"chord"` |
+| `keys` | string[] | Yes | | Key names (evdev format). For chord gestures, this defines the base combo keys. |
+| `subkey` | string | No | | Trigger key for chord gestures (e.g. `"KEY_Z"`). Pressed after base keys are held. |
+| `gesture` | string | Yes | | `"hold"`, `"toggle"`, `"double_tap"`, `"double_tap_hold"`, or `"chord"` |
 | `target_ids` | string[] | Yes | | Ordered list of target IDs to route to |
 | `target_id` | string | No | | Single target (legacy; use `target_ids`) |
-| `hold_threshold_ms` | integer | No | `200` | Min hold duration in ms for hold gesture |
+| `hold_threshold_ms` | integer | No | `200` | Min hold duration in ms for hold / double-tap-hold gesture |
 | `tap_ms` | integer | No | `250` | Double-tap inter-press window in ms |
 | `disabled` | bool | No | `false` | Disable without deleting |
 
